@@ -18,18 +18,29 @@ $gh = @{ Authorization = "Bearer $env:GH_TOKEN"; "User-Agent" = "quorum-test" }
 $rel = Invoke-RestMethod -Headers $gh "https://api.github.com/repos/$env:REPO/releases/latest"
 $tag = $rel.tag_name -replace '^[vV]', ''
 Write-Host "Latest release: $($rel.name) ($tag)"
-$setupAsset = $rel.assets | Where-Object { $_.name -match '^Quorum-Setup-.*\.exe$' } | Select-Object -First 1
+$setupAsset = $rel.assets | Where-Object { $_.name -match '^Quorum-Setup-.*\.(exe|zip)$' } | Sort-Object { $_.name -notmatch '\.exe$' } | Select-Object -First 1
 $updAsset   = $rel.assets | Where-Object { $_.name -match '^(quorum|brain|december|my-agent)-update-[\d.]+\.zip$' } | Select-Object -First 1
 Check ($null -ne $setupAsset) "The release has a Setup file"
 Check ($null -ne $updAsset) "The release has a signed update file"
 if (-not $setupAsset) { exit 1 }
 $setup = Join-Path $out $setupAsset.name
 Invoke-WebRequest -Headers $gh -Uri $setupAsset.browser_download_url -OutFile $setup
+if ($setup -match '\.zip$') {
+  # The Setup was attached zipped: take the .exe out of the zip
+  $unz = Join-Path $out "setup-unzipped"
+  Expand-Archive -Path $setup -DestinationPath $unz -Force
+  $exe = Get-ChildItem -Path $unz -Recurse -Filter "*.exe" | Select-Object -First 1
+  Check ($null -ne $exe) "The zipped Setup holds a Setup .exe"
+  if (-not $exe) { exit 1 }
+  $setup = $exe.FullName
+}
 
 # ---------- 2. install, as a tester would, without clicking ----------
 Write-Host "Installing (this downloads Quorum's parts, a few minutes)..."
 $t0 = Get-Date
-$p = Start-Process -FilePath $setup -ArgumentList "/S" -Wait -PassThru
+$p = Start-Process -FilePath $setup -ArgumentList "/S" -PassThru
+# A Setup stuck on a hidden question would wait for ever: give up after 20 minutes
+if (-not $p.WaitForExit(20 * 60 * 1000)) { $p.Kill(); Fail "Setup did not finish within 20 minutes (stuck on a question?)"; exit 1 }
 $mins = [math]::Round(((Get-Date) - $t0).TotalMinutes, 1)
 Check ($p.ExitCode -eq 0) "Setup finished without errors (code $($p.ExitCode), $mins minutes)"
 $dest = Join-Path $env:LOCALAPPDATA "Quorum"
