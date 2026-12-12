@@ -1,0 +1,33 @@
+# Tests Quorum's Setup on a fresh Windows computer in the cloud, every time a release is published.
+# It can also be started by hand: Actions > Test Quorum Setup > Run workflow.
+name: Test Quorum Setup
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install, open and chat with Quorum
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: ./tests/test-quorum.ps1
+
+      - name: Keep the logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quorum-test-logs
+          path: ${{ runner.temp }}/quorum-test
+          if-no-files-found: ignore
