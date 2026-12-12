@@ -14,6 +14,10 @@ function Fail($t) { Write-Host "FAIL  $t" -ForegroundColor Red; $fails.Add($t) }
 function Check($ok, $t) { if ($ok) { Pass $t } else { Fail $t } }
 $gh = @{ Authorization = "Bearer $env:GH_TOKEN"; "User-Agent" = "quorum-test" }
 
+# Programs started below inherit this step's output, so GitHub waits for them to close.
+# The finally block at the end stops them all, whether the test passes, fails or stops early.
+try {
+
 # ---------- 1. the newest release ----------
 $rel = Invoke-RestMethod -Headers $gh "https://api.github.com/repos/$env:REPO/releases/latest"
 $tag = $rel.tag_name -replace '^[vV]', ''
@@ -135,3 +139,10 @@ if ((Test-Path $un) -and (Select-String -Path $un -Pattern 'Quiet' -Quiet)) {
 Write-Host ""
 if ($fails.Count) { Write-Host "$($fails.Count) check(s) failed:" -ForegroundColor Red; $fails | ForEach-Object { Write-Host "  - $_" }; exit 1 }
 Write-Host "All checks passed." -ForegroundColor Green
+
+} finally {
+  Write-Host "Closing Ollama and Quorum..."
+  Get-Process | Where-Object { $_.Name -like "ollama*" } | Stop-Process -Force -ErrorAction SilentlyContinue
+  Get-Process python*, pythonw* -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path -like "$env:LOCALAPPDATA\Quorum*" } | Stop-Process -Force -ErrorAction SilentlyContinue
+  Get-Process | Where-Object { $_.Name -like "Quorum-Setup*" } | Stop-Process -Force -ErrorAction SilentlyContinue
+}
