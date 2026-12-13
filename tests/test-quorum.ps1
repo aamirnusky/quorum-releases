@@ -1,4 +1,4 @@
-# Test script version 5 (adds Discussion and Studio tests)
+# Test script version 6 (counts what experts said, not their passes)
 # Quorum's Setup test on a clean Windows machine (GitHub Actions).
 # 1. Downloads the newest Setup from this page's latest release and installs it silently.
 # 2. Checks the files, shortcuts, Apps-list entry, version, update key and update page.
@@ -138,7 +138,7 @@ function WaitStatus($id, $notIn, $secs) {
   }
   return (D @{ action = "get"; id = $id })
 }
-$experts = { param($ms) @($ms | Where-Object { $_.kind -eq "msg" -and @("you", "lead", "system", "reviewer") -notcontains $_.who }) }
+$experts = { param($ms) @($ms | Where-Object { @("msg", "ask", "answer") -contains $_.kind -and @("you", "lead", "system", "reviewer") -notcontains $_.who }) }
 try {
   D @{ action = "rounds"; rounds = 1 } | Out-Null
   $did = (D @{ action = "new"; problem = "Should a small bakery in Colombo start a delivery service? Keep it short." }).id
@@ -156,7 +156,8 @@ try {
   $who = @($ex | ForEach-Object { $_.who } | Sort-Object -Unique)
   $sol = @($g.messages | Where-Object { $_.kind -eq "solution" })
   Check ($g.status -eq "done") "Discussion finished ($($g.status), $mins minutes)"
-  Check ($who.Count -ge 2) "Discussion: both experts took part ($($who -join ', '))"
+  $passed = @($g.messages | Where-Object { $_.kind -eq "pass" } | ForEach-Object { "$($_.name): $($_.text)" })
+  Check ($who.Count -ge 2) "Discussion: both experts took part (spoke: $($who -join ', '); passed: $(if ($passed) { $passed -join ' | ' } else { 'none' }))"
   Check ($sol.Count -ge 1 -and $sol[0].text.Length -gt 40) "Discussion: the lead wrote a solution"
   Add-Content "$out\discussion.txt" (($g.messages | ForEach-Object { "[$($_.kind)] $($_.name): $($_.text)" }) -join "`r`n`r`n")
   if ($g.status -eq "done") {
