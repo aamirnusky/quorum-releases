@@ -1,4 +1,4 @@
-# Test script version 4 (qwen3:1.7b, Colombo check, quiet-uninstall fix, closes Ollama)
+# Test script version 5 (adds Discussion and Studio tests)
 # Quorum's Setup test on a clean Windows machine (GitHub Actions).
 # 1. Downloads the newest Setup from this page's latest release and installs it silently.
 # 2. Checks the files, shortcuts, Apps-list entry, version, update key and update page.
@@ -127,7 +127,76 @@ foreach ($ask in @("hi", "What is the capital of Sri Lanka? Answer in one short 
 try { $u = Api "/update/find" @{}; Check ($null -eq $u.update) "Quorum checked the update page: up to date" }
 catch { Write-Host "WARN  Quorum could not check the update page this time ($($_.Exception.Message)). GitHub limits these checks from shared cloud machines, so this is not counted as a failure." -ForegroundColor Yellow }
 
-# ---------- 4. remove it again ----------
+# ---------- 4. Discussion: a small team talks, writes a solution, takes thanks, and stops on Stop ----------
+function D($body) { Api "/discuss" $body }
+function WaitStatus($id, $notIn, $secs) {
+  $t = Get-Date
+  while (((Get-Date) - $t).TotalSeconds -lt $secs) {
+    $g = D @{ action = "get"; id = $id }
+    if ($notIn -notcontains $g.status) { return $g }
+    Start-Sleep 3
+  }
+  return (D @{ action = "get"; id = $id })
+}
+$experts = { param($ms) @($ms | Where-Object { $_.kind -eq "msg" -and @("you", "lead", "system", "reviewer") -notcontains $_.who }) }
+try {
+  D @{ action = "rounds"; rounds = 1 } | Out-Null
+  $did = (D @{ action = "new"; problem = "Should a small bakery in Colombo start a delivery service? Keep it short." }).id
+  $g = WaitStatus $did @("planning") 600
+  Check ($g.status -eq "waiting" -and @($g.team).Count -ge 2) "Discussion: the lead chose a team ($(@($g.team).Count) experts)"
+  foreach ($m in @($g.team) | Select-Object -Skip 2) { D @{ action = "team"; id = $did; remove = $m.id } | Out-Null }   # two experts keep the test short
+  $g = D @{ action = "get"; id = $did }
+  Check (@($g.team).Count -eq 2) "Discussion: an expert can be removed from the team"
+  D @{ action = "start"; id = $did } | Out-Null
+  $t0 = Get-Date
+  $g = WaitStatus $did @("talking", "answering", "queued", "planning") 1800
+  $mins = [math]::Round(((Get-Date) - $t0).TotalMinutes, 1)
+  if ($g.status -ne "done") { D @{ action = "stop"; id = $did } | Out-Null }
+  $ex = & $experts $g.messages
+  $who = @($ex | ForEach-Object { $_.who } | Sort-Object -Unique)
+  $sol = @($g.messages | Where-Object { $_.kind -eq "solution" })
+  Check ($g.status -eq "done") "Discussion finished ($($g.status), $mins minutes)"
+  Check ($who.Count -ge 2) "Discussion: both experts took part ($($who -join ', '))"
+  Check ($sol.Count -ge 1 -and $sol[0].text.Length -gt 40) "Discussion: the lead wrote a solution"
+  Add-Content "$out\discussion.txt" (($g.messages | ForEach-Object { "[$($_.kind)] $($_.name): $($_.text)" }) -join "`r`n`r`n")
+  if ($g.status -eq "done") {
+    $before = @($g.messages).Count; $exBefore = $ex.Count
+    D @{ action = "say"; id = $did; text = "thank you" } | Out-Null
+    Start-Sleep 8
+    $g = D @{ action = "get"; id = $did }
+    $last = @($g.messages)[-1]
+    Check ($last.who -eq "lead" -and @($g.messages).Count -gt $before) "Discussion: thanks gets a reply ($($last.text))"
+    Check ($g.status -eq "done" -and (& $experts $g.messages).Count -eq $exBefore) "Discussion: thanks does not start another round"
+    $st = Api "/share" @{ source = "discussion"; id = $did; how = "text" }
+    Check ($st.text.Length -gt 40) "Discussion: the solution can be shared as text"
+    $dz = D @{ action = "studio"; id = $did }
+    Check ([bool]$dz.design) "Discussion: the solution opens in Studio as '$($dz.design)'"
+  }
+  # Stop works at once
+  $sid = (D @{ action = "new"; problem = "Plan a short menu for a weekend food stall in Kandy." }).id
+  $g = WaitStatus $sid @("planning") 600
+  D @{ action = "start"; id = $sid } | Out-Null
+  Start-Sleep 5
+  D @{ action = "stop"; id = $sid } | Out-Null
+  $g = WaitStatus $sid @("talking", "answering", "queued", "stopping") 90
+  Check (@("stopped", "done") -contains $g.status) "Discussion: Stop works within a minute and a half ($($g.status))"
+} catch { Fail "Discussion test stopped with an error: $($_.Exception.Message)" }
+
+# ---------- 5. Studio: make a document, edit it, and share it as PDF and Word files ----------
+try {
+  $nm = (Api "/design" @{ action = "new"; name = "Cloud test page"; kind = "document" }).say
+  Check ([bool]$nm) "Studio: a new document was made ($nm)"
+  Api "/design" @{ action = "save"; name = $nm; page = 1; html = "<h1>Quorum cloud check</h1><p>Made by the GitHub test.</p>" } | Out-Null
+  $g = Api "/design" @{ action = "get"; name = $nm }
+  Check ($g.pages[0] -match "Quorum cloud check" -and $g.latest -ge 2) "Studio: the edit was saved as version $($g.latest)"
+  foreach ($f in @(@("pdf", "JVBER"), @("docx", "UEsDB"))) {
+    $s = Api "/share" @{ source = "design"; name = $nm; how = "file"; format = $f[0] }
+    Check ("$($s.data)".StartsWith($f[1])) "Studio: shared as a $($f[0].ToUpper()) file ($($s.name))"
+    if ($s.data) { [IO.File]::WriteAllBytes((Join-Path $out $s.name), [Convert]::FromBase64String($s.data)) }
+  }
+} catch { Fail "Studio test stopped with an error: $($_.Exception.Message)" }
+
+# ---------- 6. remove it again ----------
 Stop-Process -Id $q.Id -Force -ErrorAction SilentlyContinue
 Start-Sleep 3
 $un = Join-Path $dest "uninstall.ps1"
