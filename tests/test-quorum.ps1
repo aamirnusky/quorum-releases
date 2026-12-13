@@ -1,3 +1,4 @@
+# Test script version 4 (qwen3:1.7b, Colombo check, quiet-uninstall fix, closes Ollama)
 # Quorum's Setup test on a clean Windows machine (GitHub Actions).
 # 1. Downloads the newest Setup from this page's latest release and installs it silently.
 # 2. Checks the files, shortcuts, Apps-list entry, version, update key and update page.
@@ -81,7 +82,7 @@ Expand-Archive $oz -DestinationPath $od -Force
 $ollama = Get-ChildItem $od -Recurse -Filter ollama.exe | Select-Object -First 1
 Start-Process -FilePath $ollama.FullName -ArgumentList "serve" -RedirectStandardOutput "$out\ollama.log" -RedirectStandardError "$out\ollama-err.log"
 Start-Sleep 5
-$model = "qwen3:0.6b"
+$model = "qwen3:1.7b"
 & $ollama.FullName pull $model 2>&1 | Out-Null
 Check ($LASTEXITCODE -eq 0) "Downloaded the free model $model"
 
@@ -119,6 +120,7 @@ foreach ($ask in @("hi", "What is the capital of Sri Lanka? Answer in one short 
   Write-Host "  Quorum ($($r.secs) s): $($r.text)"
   Add-Content "$out\chat.txt" "You: $ask`r`nQuorum ($($r.secs) s): $($r.text)`r`n"
   Check ($r.text -and $r.text -notmatch $bad) "Quorum answered `"$ask`" sensibly"
+  if ($ask -match "Sri Lanka") { Check ($r.text -match "Colombo|Kotte") "The answer names Colombo or Sri Jayawardenepura Kotte" }
 }
 
 # Quorum can reach the update page (it should find nothing newer than itself)
@@ -129,8 +131,10 @@ catch { Write-Host "WARN  Quorum could not check the update page this time ($($_
 Stop-Process -Id $q.Id -Force -ErrorAction SilentlyContinue
 Start-Sleep 3
 $un = Join-Path $dest "uninstall.ps1"
-if ((Test-Path $un) -and (Select-String -Path $un -Pattern 'Quiet' -Quiet)) {
-  & powershell -NoProfile -ExecutionPolicy Bypass -File $un -Quiet
+# Only an uninstaller with a -Quiet switch can run without a person to click its questions
+if ((Test-Path $un) -and (Select-String -Path $un -Pattern '\[switch\]\s*\$Quiet' -Quiet)) {
+  $up = Start-Process -FilePath "powershell" -ArgumentList "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "`"$un`"", "-Quiet" -PassThru
+  if (-not $up.WaitForExit(5 * 60 * 1000)) { $up.Kill(); Fail "Uninstall did not finish within 5 minutes (stuck on a question?)" }
   Start-Sleep 3
   Check (-not (Test-Path (Join-Path ([Environment]::GetFolderPath("Desktop")) "Quorum.lnk"))) "Uninstall removed the shortcuts"
   Check (-not (Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Quorum" -ErrorAction SilentlyContinue)) "Uninstall removed the Apps entry"
