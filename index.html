@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quorum: your own team of AI experts, on your PC</title>
+<meta name="claude:search" content="A one-page download website for Quorum, a free Windows beta app with a team of AI experts. Black and white page with a large headline, a screenshot of a discussion, features, install steps, system requirements, a privacy section and beta terms. Product landing page.">
+<meta name="description" content="Quorum is a free Windows app with a team of AI experts that discuss your question and do real work: spreadsheets, documents, reminders and research. Works with free models on your own PC.">
+<meta property="og:title" content="Quorum: your own team of AI experts, on your PC">
+<meta property="og:description" content="A team of AI experts that discusses your question, writes one clear answer, and does real work on your Windows PC. Free beta.">
+<meta property="og:image" content="img/social.png">
+<link rel="icon" href="img/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#FFFFFF;--ink:#000000;--soft:#565656;--line:#E2E2E2;--panel:#F3F3F1;--sans:"Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-underline-offset:3px}
+a:focus-visible,.btn:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+header.top{display:flex;align-items:center;justify-content:space-between;padding:22px 0}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;text-decoration:none}
+.brand img{width:32px;height:32px}
+nav.top a{margin-left:22px;text-decoration:none;color:var(--soft);font-size:15px}
+nav.top a:hover{color:var(--ink)}
+.hero{padding:48px 0 40px}
+.hero h1{font-size:clamp(44px,7.4vw,92px);line-height:.98;letter-spacing:-.035em;font-weight:800;margin:0;max-width:11ch}
+.hero p.lead{font-size:clamp(18px,2vw,21px);line-height:1.5;color:#222;max-width:58ch;margin:28px 0 0}
+.acts{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:32px}
+.btn{display:inline-flex;align-items:center;gap:10px;background:var(--ink);color:var(--paper);text-decoration:none;font-weight:700;font-size:17px;padding:15px 24px;border-radius:999px;border:2px solid var(--ink)}
+.btn:hover{background:#222}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover{background:var(--panel)}
+.meta{color:var(--soft);font-size:15px;margin-top:14px}
+.shot{margin:44px 0 0;border-radius:18px;overflow:hidden;border:1px solid #1a1a1a;box-shadow:0 30px 60px -30px rgba(0,0,0,.45)}
+.shot img{display:block;width:100%;height:auto}
+section{padding:72px 0;border-top:1px solid var(--line)}
+section h2{font-size:clamp(30px,3.6vw,44px);line-height:1.08;letter-spacing:-.02em;margin:0 0 14px;font-weight:800;max-width:20ch}
+section .intro{color:var(--soft);max-width:60ch;margin:0 0 36px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:56px 48px}
+.feat h3{font-size:22px;margin:0 0 8px;letter-spacing:-.01em}
+.feat p{margin:0;color:#2a2a2a;max-width:46ch}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:48px;align-items:center;margin-top:56px}
+.pair img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid #1a1a1a}
+.pair h3{font-size:26px;line-height:1.2;margin:0 0 10px;letter-spacing:-.015em}
+.pair p{margin:0 0 10px;color:#2a2a2a}
+ol.steps{list-style:none;counter-reset:s;padding:0;margin:0;max-width:760px}
+ol.steps li{counter-increment:s;position:relative;padding:0 0 26px 58px}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:-2px;width:38px;height:38px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font-weight:800;font-size:16px}
+ol.steps b{display:block;font-size:19px;margin-bottom:2px}
+ol.steps p{margin:0;color:#2a2a2a}
+.warn{background:var(--panel);border-radius:14px;padding:18px 20px;margin:10px 0 0}
+.warn strong{display:block;margin-bottom:4px}
+.req{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.req div{padding:20px;border-right:1px solid var(--line)}
+.req div:last-child{border-right:0}
+.req span{display:block;color:var(--soft);font-size:14px}
+.req b{font-size:18px}
+.privacy{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px}
+.privacy h3{font-size:20px;margin:0 0 10px}
+.privacy ul{margin:0;padding-left:20px}
+.privacy li{margin-bottom:8px;color:#2a2a2a}
+.terms{max-width:760px}
+.terms ul{padding-left:20px}
+.terms li{margin-bottom:8px}
+.feedback{background:var(--ink);color:var(--paper);border-radius:22px;padding:44px;display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:space-between}
+.feedback h2{color:var(--paper);margin:0}
+.feedback p{margin:8px 0 0;color:#cfcfcf;max-width:52ch}
+.feedback .btn{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+.feedback .btn:hover{background:#e9e9e9}
+footer{padding:36px 0 60px;color:var(--soft);font-size:14px;display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
+@media (max-width:860px){
+ .grid,.pair,.privacy{grid-template-columns:1fr;gap:36px}
+ .req{grid-template-columns:1fr 1fr}
+ .req div:nth-child(2){border-right:0}
+ .req div:nth-child(-n+2){border-bottom:1px solid var(--line)}
+ nav.top a:not(.dl){display:none}
+ section{padding:56px 0}
+ .feedback{padding:32px 26px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <a class="brand" href="#"><img src="img/mark.svg" alt="">Quorum</a>
+  <nav class="top" aria-label="Page">
+    <a href="#what">What it does</a>
+    <a href="#install">Install</a>
+    <a href="#privacy">Privacy</a>
+    <a class="dl" href="#install">Download</a>
+  </nav>
+</header>
+
+<main>
+<div class="hero">
+  <h1>Your own team of AI experts, on&nbsp;your&nbsp;PC.</h1>
+  <p class="lead">Ask a hard question and a small team of AI experts talks it through, like a group chat, then writes one clear answer. Quorum also does the work: spreadsheets, documents, reminders and research. It runs on Windows, works with free models on your own computer, and asks you before it sends, deletes or pays for anything.</p>
+  <div class="acts">
+    <a class="btn" href="https://github.com/aamirnusky/quorum-releases/releases/latest">Download for Windows</a>
+    <a class="btn ghost" href="#install">How to install</a>
+  </div>
+  <p class="meta">Free beta · Windows 10 and 11 · No account needed</p>
+  <figure class="shot"><img src="img/discussion.jpg" width="1600" height="1000" alt="A Quorum discussion: an economist, a mathematician, a data analyst and an agricultural economist discuss a rice price cap, and the person joins in."></figure>
+</div>
+
+<section id="what">
+  <h2>One app, a whole team.</h2>
+  <p class="intro">Most AI apps give you one voice. Quorum gives you a lead and a set of experts who can use the internet, check each other's numbers and ask each other questions.</p>
+  <div class="grid">
+    <div class="feat"><h3>Discussions</h3><p>The lead picks the right experts for your question. They answer at the same time, in short messages. Type @ to ask one expert, or @all for everyone. When they agree, the lead writes the solution and a reviewer checks it.</p></div>
+    <div class="feat"><h3>A chat that does the work</h3><p>Total messy data, make an Excel file, summarise a document, set a reminder, plan a job with several steps. Make your own agents, like a tax adviser, and @-mention them in any chat.</p></div>
+    <div class="feat"><h3>Studio</h3><p>Turn a solution into a document, a poster or slides. Edit it, keep every version, and share it as a PDF, Word file or picture, by email, WhatsApp or Telegram.</p></div>
+    <div class="feat"><h3>Free models, or your own key</h3><p>Run free models on your PC with Ollama: Quorum checks your computer and suggests one. Or use a free online model, or your own key for Claude, GPT, Gemini and others.</p></div>
+    <div class="feat"><h3>Asks before it acts</h3><p>Quorum never sends, posts, books, pays or deletes without your yes. It never types your passwords or card numbers, and it ignores instructions hidden inside files and web pages.</p></div>
+    <div class="feat"><h3>Your data stays home</h3><p>Chats, memory and files are kept on your PC. Quorum has no tracking and no account, and sends nothing to its maker.</p></div>
+  </div>
+
+  <div class="pair">
+    <div><h3>From discussion to a finished answer</h3><p>When the experts agree, the lead writes the solution in plain words: the recommendation, why, the risks and the first steps. Say thank you and they stop; ask again and they carry on.</p></div>
+    <img src="img/solution.jpg" width="1600" height="1000" loading="lazy" alt="The lead's written solution at the end of a Quorum discussion.">
+  </div>
+  <div class="pair">
+    <div><h3>Studio, for things you share</h3><p>Open any solution in Studio as a document you can edit, then share it the way you like.</p></div>
+    <img src="img/studio.jpg" width="1600" height="1000" loading="lazy" alt="Quorum Studio showing a document made from a discussion.">
+  </div>
+</section>
+
+<section id="install">
+  <h2>Install it in five steps.</h2>
+  <p class="intro">Quorum is in beta, so a few steps are rougher than they will be later.</p>
+  <ol class="steps">
+    <li><b>Download Setup</b><p>Open the <a href="https://github.com/aamirnusky/quorum-releases/releases/latest">latest release</a> and download <strong>Quorum-Setup</strong> under Assets. If it is a zip file, right-click it and choose Extract All.</p></li>
+    <li><b>Run Setup</b><p>Double-click Quorum-Setup and read the beta terms.</p>
+      <div class="warn"><strong>Windows may say "Windows protected your PC".</strong>That is because Quorum's Setup is not signed with a paid certificate yet. Click <em>More info</em>, check the file name says Quorum-Setup, then click <em>Run anyway</em>. Only do this for Setup downloaded from this page.</div></li>
+    <li><b>Let it finish</b><p>If Python is missing, Setup asks before downloading it from python.org. The first install downloads Quorum's parts, which can take 5 to 15 minutes.</p></li>
+    <li><b>Choose a model</b><p>Pick "Run models locally" for free and private models (Quorum helps you install Ollama and suggests a model for your PC), a free online model, or your own key.</p></li>
+    <li><b>Updates</b><p>Quorum checks this release page and installs only updates signed by its publisher, when you choose.</p></li>
+  </ol>
+
+  <h2 style="margin-top:44px;font-size:26px">What you need</h2>
+  <div class="req" role="list">
+    <div role="listitem"><span>System</span><b>Windows 10 or 11, 64-bit</b></div>
+    <div role="listitem"><span>Memory</span><b>8 GB, 16 GB for bigger free models</b></div>
+    <div role="listitem"><span>Disk</span><b>About 5 GB with a free model</b></div>
+    <div role="listitem"><span>Internet</span><b>For installing, online models and the web</b></div>
+  </div>
+</section>
+
+<section id="privacy">
+  <h2>Privacy, in plain words.</h2>
+  <p class="intro">Quorum is a program on your PC, not a website. Here is everything it sends out, and when.</p>
+  <div class="privacy">
+    <div>
+      <h3>Stays on your PC</h3>
+      <ul>
+        <li>Your chats, memory, agents, skills, files and Studio designs.</li>
+        <li>Your keys, kept in Windows' own password store, never in a file.</li>
+        <li>Everything, when you use a free model on your PC with Ollama.</li>
+      </ul>
+      <h3 style="margin-top:22px">Never</h3>
+      <ul>
+        <li>No tracking, no analytics, no account.</li>
+        <li>Nothing is sent to Quorum's maker.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Goes out only when you use it</h3>
+      <ul>
+        <li><b>Online AI models</b>: what a job needs goes to the service you chose (for example Anthropic, OpenAI or Google), under its own terms.</li>
+        <li><b>Web search and pages</b>: your search words go to the search engine, and pages are fetched from their sites.</li>
+        <li><b>Gmail, Drive, Calendar, Telegram and the phone link</b>: only if you connect them.</li>
+        <li><b>Updates</b>: Quorum checks this project's release page on GitHub.</li>
+        <li><b>Voices</b>: downloaded once from GitHub and Hugging Face, if you ask for one.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="beta">
+  <div class="terms">
+    <h2>Beta terms.</h2>
+    <p class="intro">You agree to these in Setup. They are here so you can read them first.</p>
+    <ul>
+      <li>Things may not work, and may change between versions. Keep your own copies of anything important.</li>
+      <li>Quorum runs on your computer. When you use an online AI model with your own key, what you send goes to that company under its own terms.</li>
+      <li>Quorum asks for your yes before it sends, posts, pays, books or deletes anything. Check what it shows you before you agree.</li>
+      <li>Quorum updates itself only with updates signed by its publisher, from its official release page. You choose when to install them.</li>
+      <li>If Python is not on your PC, Setup offers to download it from python.org, and asks first.</li>
+      <li>Quorum is provided as it is, for testing, without any warranty.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="feedback" style="border-top:0;padding-top:24px">
+  <div class="feedback">
+    <div><h2>Tell us what broke.</h2><p>Feedback, problems and screenshots are what the beta is for. Every message is read.</p></div>
+    <a class="btn" href="mailto:quorumbeta.feedback@gmail.com?subject=Quorum%20beta%20feedback">quorumbeta.feedback@gmail.com</a>
+  </div>
+</section>
+</main>
+
+<footer>
+  <span>Quorum beta · Made in Colombo, Sri Lanka</span>
+  <span><a href="https://github.com/aamirnusky/quorum-releases/releases">All releases</a> · <a href="#privacy">Privacy</a> · <a href="#beta">Beta terms</a></span>
+</footer>
+</div>
+</body>
+</html>
