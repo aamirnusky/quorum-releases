@@ -1,4 +1,4 @@
-# Test script version 8 (the Excel task now gives the items, so Claude has no need to ask)
+# Test script version 9 (also accepts the Setup named Quorum-Setup.exe, for the website's direct download)
 # Quorum's Setup test on a clean Windows machine (GitHub Actions).
 # 1. Downloads the newest Setup from this page's latest release and installs it silently.
 # 2. Checks the files, shortcuts, Apps-list entry, version, update key and update page.
@@ -23,9 +23,10 @@ try {
 $rel = Invoke-RestMethod -Headers $gh "https://api.github.com/repos/$env:REPO/releases/latest"
 $tag = $rel.tag_name -replace '^[vV]', ''
 Write-Host "Latest release: $($rel.name) ($tag)"
-$setupAsset = $rel.assets | Where-Object { $_.name -match '^Quorum-Setup-.*\.(exe|zip)$' } | Sort-Object { $_.name -notmatch '\.exe$' } | Select-Object -First 1
+$setupAsset = $rel.assets | Where-Object { $_.name -match '^Quorum-Setup(-.*)?\.(exe|zip)$' } | Sort-Object { $_.name -notmatch '\.exe$' } | Select-Object -First 1
 $updAsset   = $rel.assets | Where-Object { $_.name -match '^(quorum|brain|december|my-agent)-update-[\d.]+\.zip$' } | Select-Object -First 1
 Check ($null -ne $setupAsset) "The release has a Setup file"
+Check ($null -ne ($rel.assets | Where-Object { $_.name -eq "Quorum-Setup.exe" })) "The release has Quorum-Setup.exe, which the website's Download button gets"
 Check ($null -ne $updAsset) "The release has a signed update file"
 if (-not $setupAsset) { exit 1 }
 $setup = Join-Path $out $setupAsset.name
