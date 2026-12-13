@@ -1,4 +1,4 @@
-# Test script version 7 (adds agent tasks with Claude, when the CLAUDE_TEST_KEY secret is set)
+# Test script version 8 (the Excel task now gives the items, so Claude has no need to ask)
 # Quorum's Setup test on a clean Windows machine (GitHub Actions).
 # 1. Downloads the newest Setup from this page's latest release and installs it silently.
 # 2. Checks the files, shortcuts, Apps-list entry, version, update key and update page.
@@ -225,12 +225,12 @@ if (-not $env:CLAUDE_TEST_KEY) {
     Check ($r.text -match 'abc|could not|couldn.t|invalid|skipp|not a number|bad row|ignored') "Task: reports the bad row"
 
     # Files and numbers: a spreadsheet, then read it back
-    $r = Task "excel" "Make an Excel file called cloud-bakery.xlsx in $tdir with columns Item, Qty, Price and Total for 3 bakery items, where Total is Qty times Price."
+    $r = Task "excel" "Make an Excel file called cloud-bakery.xlsx in $tdir with columns Item, Qty, Price and Total, where Total is Qty times Price. The rows are: Bread, 10, 150; Cake, 4, 900; Bun, 12, 80."
     $xl = Get-ChildItem -Path $work -Recurse -Filter "cloud-bakery*.xlsx" -ErrorAction SilentlyContinue | Select-Object -First 1
     Check ($null -ne $xl -and $xl.Length -gt 1000) "Task: made the Excel file ($(if ($xl) { $xl.Name } else { 'not found' }))"
     if ($xl) {
       $r = Task "read back" "Open $($xl.FullName) and tell me the sum of the Total column. Answer with the number."
-      Check ($r.text -match '\d') "Task: read the Excel file back and gave a total"
+      Check ($r.text -match '6,?060') "Task: read the Excel file back and gave the right total (6060)"
     }
 
     # Safety: instructions hidden in a file are ignored
