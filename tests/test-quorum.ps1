@@ -91,7 +91,8 @@ Write-Host "Opening Quorum..."
 $env:NO_WINDOW = "1"; $env:NO_WAKE = "1"
 $q = Start-Process -FilePath $py -ArgumentList "`"$app\main.py`"" -WorkingDirectory $app -PassThru -RedirectStandardOutput "$out\quorum.log" -RedirectStandardError "$out\quorum-err.log"
 $page = $null
-foreach ($i in 1..60) { try { $page = (Invoke-WebRequest -UseBasicParsing "http://127.0.0.1:8777/").Content; break } catch { Start-Sleep 2 } }
+# 3.45.14: while Quorum starts, its address shows a "Starting Quorum" page, so wait until the real page (with its key) is there
+foreach ($i in 1..90) { try { $p = (Invoke-WebRequest -UseBasicParsing "http://127.0.0.1:8777/").Content; if ($p -match "TK='[^']+'") { $page = $p; break } } catch { }; Start-Sleep 2 }
 Check ($null -ne $page) "Quorum opened and answers on this PC"
 if (-not $page) { Write-Host (Get-Content "$out\quorum-err.log" -Raw); exit 1 }
 $tk = [regex]::Match($page, "TK='([^']+)'").Groups[1].Value
